@@ -101,14 +101,53 @@ def find_risks(goal, rows, total):
     )
 
 
-if __name__ == "__main__":
-    goal = input("What is your project goal? ").strip()
+class Review(BaseModel):
+    approved: bool
+    feedback: str
+
+
+def review(goal, rows, total, risks):
+    """Agent 4: Reviewer. Approves, or says what the Planner must change."""
+    return ask(
+        "Plan Reviewer",
+        "Check a project plan is realistic, complete and sensible.",
+        f"Goal: {goal}\nSchedule ({total} days):\n{table_text(rows)}\nRisks:\n{risks}\n"
+        "Approve only if the plan covers the goal and the durations and order are realistic. "
+        "If not, set approved=false and give short, specific feedback for the Planner.",
+        "approved (true/false) and feedback.",
+        output_pydantic=Review,
+    )
+
+
+MAX_ROUNDS = 3
+
+
+def run_planner(goal):
+    """Run all the steps. Returns a dict with everything needed for the final file."""
     print("\n[1] Requirements Analyst...")
     scope = analyse(goal)
-    print(scope)
-    print("\n[2] Planner...")
-    rows, total = make_plan(goal, scope)
-    print(table_text(rows))
-    print(f"Total: {total} days")
-    print("\n[3] Risk Manager...")
-    print(find_risks(goal, rows, total))
+
+    notes = ""
+    for round_number in range(1, MAX_ROUNDS + 1):
+        print(f"\n--- Round {round_number} of {MAX_ROUNDS} ---")
+        print("[2] Planner (Python then checks dependencies and schedule)...")
+        rows, total = make_plan(goal, scope, notes)
+        print("[3] Risk Manager...")
+        risks = find_risks(goal, rows, total)
+        print("[4] Reviewer...")
+        verdict = review(goal, rows, total, risks)
+        print(f"    {'APPROVED' if verdict.approved else 'Not approved'}: {verdict.feedback}")
+        if verdict.approved:
+            break
+        # Give the Planner its old plan plus the Reviewer's feedback.
+        notes = f"Your previous plan:\n{table_text(rows)}\nReviewer feedback to address: {verdict.feedback}"
+
+    return {"goal": goal, "scope": scope, "rows": rows, "total": total, "risks": risks,
+            "approved": verdict.approved, "feedback": verdict.feedback, "rounds": round_number}
+
+
+if __name__ == "__main__":
+    goal = input("What is your project goal? ").strip()
+    result = run_planner(goal)
+    print(table_text(result["rows"]))
+    print("APPROVED" if result["approved"] else "NOT APPROVED", f"after {result['rounds']} round(s)")
