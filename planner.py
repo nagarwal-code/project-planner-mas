@@ -146,8 +146,32 @@ def run_planner(goal):
             "approved": verdict.approved, "feedback": verdict.feedback, "rounds": round_number}
 
 
+def save_plan(result, path="project_plan.md"):
+    """Write everything to a Markdown file. The first line says clearly if it was approved."""
+    if result["approved"]:
+        status = f"**Status: APPROVED** by the Reviewer (round {result['rounds']} of {MAX_ROUNDS})."
+    else:
+        status = (f"**Status: NOT APPROVED.** The Reviewer never approved this plan after {MAX_ROUNDS} rounds. "
+                  f"Last feedback: {result['feedback']}")
+    task_lines = [
+        f"| {r['id']} | {r['owner']} | {r['days']} | {r['start_day']}-{r['end_day']} | {', '.join(r['depends_on']) or '-'} |"
+        for r in result["rows"]
+    ]
+    text = "\n".join([
+        f"# Project Plan: {result['goal']}", "", status, "",
+        "## Scope and assumptions", "", result["scope"], "",
+        f"## Schedule ({result['total']} days in total)", "",
+        "| Task | Owner | Days | Days (start-end) | Depends on |",
+        "|---|---|---|---|---|", *task_lines, "",
+        "## Top 5 risks", "", result["risks"], "",
+    ])
+    with open(path, "w") as f:
+        f.write(text)
+    print(f"\nSaved to {path}")
+
+
 if __name__ == "__main__":
     goal = input("What is your project goal? ").strip()
     result = run_planner(goal)
-    print(table_text(result["rows"]))
-    print("APPROVED" if result["approved"] else "NOT APPROVED", f"after {result['rounds']} round(s)")
+    save_plan(result)
+    print("APPROVED" if result["approved"] else f"NOT APPROVED after {MAX_ROUNDS} rounds - see the top of project_plan.md")
