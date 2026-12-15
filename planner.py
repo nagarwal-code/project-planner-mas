@@ -39,7 +39,6 @@ def ask(role, instructions, prompt, expected, output_pydantic=None):
             time.sleep(wait)
 
 
-
 # The shape of the Planner's answer. CrewAI makes the AI fill in exactly this.
 class PlanTask(BaseModel):
     id: str
@@ -91,6 +90,16 @@ def make_plan(goal, scope, notes=""):
             notes = f"{notes}\nYour previous plan was rejected: {problem}. Fix this."
     raise RuntimeError("Planner could not produce a valid plan after 3 tries.")
 
+def find_risks(goal, rows, total):
+    """Agent 3: Risk Manager. Sees only the short task table, not the whole chat."""
+    return ask(
+        "Risk Manager",
+        "Find the biggest project risks and how to reduce them.",
+        f"Goal: {goal}\nSchedule ({total} days):\n{table_text(rows)}\n"
+        "List the top 5 risks. For each: the risk, then a fix. Keep each to 2 lines.",
+        "A numbered list of exactly 5 risks, each with a fix.",
+    )
+
 
 if __name__ == "__main__":
     goal = input("What is your project goal? ").strip()
@@ -101,3 +110,5 @@ if __name__ == "__main__":
     rows, total = make_plan(goal, scope)
     print(table_text(rows))
     print(f"Total: {total} days")
+    print("\n[3] Risk Manager...")
+    print(find_risks(goal, rows, total))
