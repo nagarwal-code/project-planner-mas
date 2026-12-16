@@ -21,7 +21,7 @@ You need Python 3.10 or newer and a free key from https://console.groq.com.
 ```
 python3.12 -m venv .venv          # or: uv venv --python 3.12
 source .venv/bin/activate
-pip install "crewai[litellm]" python-dotenv pytest
+pip install "crewai[litellm]" python-dotenv flask pytest
 ```
 
 Create a file called `.env` next to `planner.py` containing your key:
@@ -32,7 +32,15 @@ GROQ_API_KEY=your-key-here
 
 `.env` is in `.gitignore`, so it is never committed.
 
-## Run
+## Run (web page)
+
+```
+python app.py
+```
+
+Open http://localhost:5000 in your browser, type your goal and click **Make my plan**. You see live progress, then a status badge, a colourful timeline, the scope and the top 5 risks. The result is also saved in `project_plan.md`. Press Ctrl+C in the terminal to stop the page.
+
+## Run (terminal only)
 
 ```
 python planner.py
@@ -50,6 +58,8 @@ The tests cover the dependency check and the schedule in `schedule.py` (no AI or
 
 ## Files
 
+- `app.py` – the web page's small server (Flask)
+- `templates/index.html` – the page itself (look, progress, timeline)
 - `planner.py` – the agents and the main program
 - `schedule.py` – dependency check and schedule (plain Python)
-- `test_schedule.py` – tests for `schedule.py`
+- `test_schedule.py`, `test_app.py` – tests

@@ -17,6 +17,11 @@ llm = LLM(model="groq/openai/gpt-oss-120b", max_tokens=3000)
 MAX_TRIES = 5
 
 
+def log(message):
+    """Progress messages go through here so the web page (app.py) can show them too."""
+    print(message)
+
+
 def ask(role, instructions, prompt, expected, output_pydantic=None):
     """Run one agent on one job and return its answer.
 
@@ -35,7 +40,7 @@ def ask(role, instructions, prompt, expected, output_pydantic=None):
             if attempt == MAX_TRIES:
                 raise
             wait = 30 * attempt
-            print(f"  Rate limit hit. Waiting {wait}s then retrying ({attempt}/{MAX_TRIES})...")
+            log(f"  Rate limit hit. Waiting {wait}s then retrying ({attempt}/{MAX_TRIES})...")
             time.sleep(wait)
 
 
@@ -86,7 +91,7 @@ def make_plan(goal, scope, notes=""):
         try:
             return make_schedule(tasks)
         except ValueError as problem:
-            print(f"  Plan rejected by checker: {problem}")
+            log(f"  Plan rejected by checker: {problem}")
             notes = f"{notes}\nYour previous plan was rejected: {problem}. Fix this."
     raise RuntimeError("Planner could not produce a valid plan after 3 tries.")
 
@@ -124,19 +129,19 @@ MAX_ROUNDS = 3
 
 def run_planner(goal):
     """Run all the steps. Returns a dict with everything needed for the final file."""
-    print("\n[1] Requirements Analyst...")
+    log("\n[1] Requirements Analyst...")
     scope = analyse(goal)
 
     notes = ""
     for round_number in range(1, MAX_ROUNDS + 1):
-        print(f"\n--- Round {round_number} of {MAX_ROUNDS} ---")
-        print("[2] Planner (Python then checks dependencies and schedule)...")
+        log(f"\n--- Round {round_number} of {MAX_ROUNDS} ---")
+        log("[2] Planner (Python then checks dependencies and schedule)...")
         rows, total = make_plan(goal, scope, notes)
-        print("[3] Risk Manager...")
+        log("[3] Risk Manager...")
         risks = find_risks(goal, rows, total)
-        print("[4] Reviewer...")
+        log("[4] Reviewer...")
         verdict = review(goal, rows, total, risks)
-        print(f"    {'APPROVED' if verdict.approved else 'Not approved'}: {verdict.feedback}")
+        log(f"    {'APPROVED' if verdict.approved else 'Not approved'}: {verdict.feedback}")
         if verdict.approved:
             break
         # Give the Planner its old plan plus the Reviewer's feedback.
@@ -167,7 +172,7 @@ def save_plan(result, path="project_plan.md"):
     ])
     with open(path, "w") as f:
         f.write(text)
-    print(f"\nSaved to {path}")
+    log(f"\nSaved to {path}")
 
 
 if __name__ == "__main__":
