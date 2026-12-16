@@ -6,9 +6,9 @@ You type a project goal. A small team of AI agents (built with CrewAI, running o
 
 1. **Requirements Analyst** (AI) lists the scope and assumptions.
 2. **Planner** (AI) creates tasks: id, owner, days, and which tasks must finish first.
-3. **Python code (no AI)** in `schedule.py` rejects missing or circular dependencies and works out the start and end day of each task. If the plan is bad, the Planner is told why and tries again (up to 3 times).
+3. **Python code (no AI)** in `schedule.py` rejects missing or circular dependencies, rejects "Me" doing two tasks at once, and works out the start and end day of each task. If the plan is bad, the Planner is told why and tries again (up to 3 times).
 4. **Risk Manager** (AI) lists the top 5 risks with fixes.
-5. **Reviewer** (AI) approves the plan or sends feedback to the Planner. This repeats for at most 3 rounds.
+5. **Reviewer** (AI) checks the plan against a checklist (scope covered, nothing missing, fits the deadline, owners fit the team, realistic) and approves it or sends feedback to the Planner. This repeats for at most 3 rounds.
 
 `project_plan.md` starts with a status line saying **APPROVED** or **NOT APPROVED**. If the Reviewer never approved the plan, it says so and shows the last feedback.
 
@@ -38,7 +38,7 @@ GROQ_API_KEY=your-key-here
 python app.py
 ```
 
-Open http://localhost:5000 in your browser, type your goal and click **Make my plan**. You see live progress, then a status badge, a colourful timeline, the scope and the top 5 risks. The result is also saved in `project_plan.md`. Press Ctrl+C in the terminal to stop the page.
+Open http://localhost:5000 in your browser, type your goal and click **Make my plan**. Optionally say who is on the team, give a deadline in working days, and tick "for a client" so the plan is sized to your situation (a one-person team gets one task at a time). You see live progress, then a status badge, a colourful timeline, the scope and the top 5 risks. The result is also saved in `project_plan.md`. Press Ctrl+C in the terminal to stop the page.
 
 ## Run (terminal only)
 

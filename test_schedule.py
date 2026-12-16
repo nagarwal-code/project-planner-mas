@@ -1,6 +1,6 @@
 import pytest
 
-from schedule import make_schedule, validate
+from schedule import check_not_double_booked, make_schedule, validate
 
 
 def task(id, days=1, depends_on=()):
@@ -53,3 +53,25 @@ def test_schedule_numbers():
 def test_schedule_rejects_bad_plan():
     with pytest.raises(ValueError):
         make_schedule([task("A", depends_on=["A"])])
+
+
+def test_one_person_cannot_do_two_tasks_at_once():
+    rows, _ = make_schedule([task("A", 2), task("B", 2)])  # both start on day 1
+    for r in rows:
+        r["owner"] = "Me"
+    with pytest.raises(ValueError, match="same days"):
+        check_not_double_booked(rows)
+
+
+def test_one_person_back_to_back_is_fine():
+    rows, _ = make_schedule([task("A", 2), task("B", 2, ["A"])])
+    for r in rows:
+        r["owner"] = "Me"
+    check_not_double_booked(rows)
+
+
+def test_other_owners_can_overlap():
+    rows, _ = make_schedule([task("A", 2), task("B", 2)])
+    rows[0]["owner"] = "Designer"
+    rows[1]["owner"] = "Developer"
+    check_not_double_booked(rows)

@@ -59,3 +59,12 @@ def make_schedule(tasks):
         e = end_day(t["id"])
         rows.append({**t, "start_day": e - t["days"] + 1, "end_day": e})
     return rows, max(end.values(), default=0)
+
+
+def check_not_double_booked(rows, owner="Me"):
+    """Raise ValueError if one person (the owner) has two tasks on the same day."""
+    mine = sorted((r for r in rows if r["owner"] == owner), key=lambda r: r["start_day"])
+    for a, b in zip(mine, mine[1:]):
+        if b["start_day"] <= a["end_day"]:
+            raise ValueError(f"{owner} is one person and cannot do {a['id']} and {b['id']} on the same days; "
+                             "make one depend on the other")
