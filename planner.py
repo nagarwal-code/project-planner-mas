@@ -198,7 +198,7 @@ def save_plan(result, path="project_plan.md"):
         "|---|---|---|---|---|---|", *task_lines, "",
         "## Top 5 risks", "", result["risks"], "",
     ])
-    with open(path, "w") as f:
+    with open(path, "w", encoding="utf-8") as f:
         f.write(text)
     log(f"\nSaved to {path}")
 
